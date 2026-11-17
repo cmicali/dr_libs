@@ -7008,7 +7008,15 @@ static drflac_bool32 drflac__read_and_decode_metadata(drflac_read_proc onRead, d
             case DRFLAC_METADATA_BLOCK_TYPE_VORBIS_COMMENT:
             {
                 if (blockSize < 8) {
-                    return DRFLAC_FALSE;
+                    /* Too short for a vendor length and a comment count, so it is skipped, not the stream refused. */
+                    if (onMeta != NULL && blockSize > 0) {
+                        drflac_uint8 unused[8];
+                        if (onRead(pUserData, unused, blockSize) != blockSize) {
+                            return DRFLAC_FALSE;
+                        }
+                    }
+
+                    break;
                 }
 
                 if (onMeta) {
